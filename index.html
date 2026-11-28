@@ -1,0 +1,418 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Physics Academy App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a phone-shaped app on a quiet stage. Student and Teacher views switch above it; one orange signal colour marks what is new or live. */
+:root{
+  --bg:#EDF1F7; --stage:#E3E9F2; --surface:#FFFFFF; --surface2:#F4F7FB; --ink:#0C1B2E; --muted:#5A6B80; --line:#DCE4EE;
+  --primary:#0A58A8; --primary-ink:#FFFFFF; --accent:#E8640C; --accent-soft:#FFE8D4; --good:#14805A; --good-soft:#D9F3E8;
+  --hero1:#0A58A8; --hero2:#0A3566; --bezel:#0C1B2E;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1220; --stage:#070C17; --surface:#111C30; --surface2:#16243C; --ink:#EAF1FA; --muted:#93A6BE; --line:#22324D;
+  --primary:#5AA3F2; --primary-ink:#06182E; --accent:#FF8A3D; --accent-soft:#3A2412; --good:#3CC48D; --good-soft:#12342A;
+  --hero1:#1D5192; --hero2:#0F2C54; --bezel:#02060D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1220; --stage:#070C17; --surface:#111C30; --surface2:#16243C; --ink:#EAF1FA; --muted:#93A6BE; --line:#22324D;
+  --primary:#5AA3F2; --primary-ink:#06182E; --accent:#FF8A3D; --accent-soft:#3A2412; --good:#3CC48D; --good-soft:#12342A;
+  --hero1:#1D5192; --hero2:#0F2C54; --bezel:#02060D; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--stage);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+.wrap{max-width:900px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:40px;align-items:start}
+.side{min-width:0;padding-top:24px}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.side h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin-bottom:12px}
+.side p{color:var(--muted);max-width:42ch;margin:0 0 20px}
+.roles{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:22px}
+.roles button{padding:9px 16px;border-radius:9px;font-weight:600;color:var(--muted)}
+.roles button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.feat{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.feat li{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
+.feat svg{flex:none;color:var(--good);margin-top:1px}
+.fine{margin-top:22px;font-size:12px;color:var(--muted)}
+
+.phone{width:410px;height:800px;background:var(--bg);border:10px solid var(--bezel);border-radius:46px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 24px 60px rgba(8,20,40,.28)}
+.screen{flex:1;min-height:0;overflow-y:auto;padding:18px 16px 20px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.bar{display:flex;align-items:center;gap:10px;min-height:32px}
+.bar h2{font-size:20px;letter-spacing:-.01em;flex:1}
+.iconbtn{width:36px;height:36px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);position:relative}
+.dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
+.hello small{display:block;color:var(--muted);font-size:12px}
+.hello b{font-family:var(--display);font-size:20px;letter-spacing:-.01em}
+.hero{background:linear-gradient(140deg,var(--hero1),var(--hero2));color:#fff;border-radius:22px;padding:18px;display:grid;gap:10px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(255,255,255,.18);box-shadow:0 0 0 24px rgba(255,255,255,.05),0 0 0 54px rgba(255,255,255,.04)}
+.hero .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.hero h3{font-size:21px;line-height:1.15}
+.hero .meta{opacity:.85;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);width:max-content}
+.pill.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.mute{background:var(--surface2);color:var(--muted)}
+@keyframes pulse{50%{opacity:.25}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:14px;background:var(--primary);color:var(--primary-ink);font-weight:600;width:max-content}
+.btn.full{width:100%}
+.btn.accent{background:var(--accent);color:#fff}
+.btn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 13px;border-radius:11px;font-size:13px}
+.hero .btn{background:#fff;color:#0A3566;width:max-content}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.row{display:flex;align-items:center;gap:12px;min-width:0}
+.grow{flex:1;min-width:0}
+.t{font-weight:600}
+.s{font-size:12px;color:var(--muted)}
+.sec{display:flex;justify-content:space-between;align-items:baseline}
+.sec h3{font-size:16px}
+.thumb{flex:none;width:64px;height:64px;border-radius:14px;background:linear-gradient(140deg,var(--hero1),var(--hero2));display:grid;place-items:center;color:#fff;position:relative}
+.thumb .new{position:absolute;top:-6px;left:-6px}
+.ring{flex:none;position:relative;width:64px;height:64px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:13px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick button{display:grid;gap:6px;justify-items:center;padding:12px 4px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:12px;font-weight:500}
+.quick svg{color:var(--primary)}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;width:100%;min-width:0}
+.item .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;color:var(--primary)}
+.item.locked{opacity:.7}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:500;color:var(--muted)}
+.chips button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.unit{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.video{aspect-ratio:16/9;border-radius:18px;background:radial-gradient(120% 120% at 20% 10%,#16477F,#071A33);position:relative;overflow:hidden;color:#fff;display:grid;place-items:center}
+.video .eq{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:15px;opacity:.9}
+.video .wm{position:absolute;font-size:10px;opacity:.38;font-family:var(--mono);white-space:nowrap;animation:drift 14s linear infinite}
+@keyframes drift{0%{left:6%;top:70%}25%{left:55%;top:20%}50%{left:60%;top:75%}75%{left:8%;top:30%}100%{left:6%;top:70%}}
+.video .playbtn{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.95);color:#0A3566;display:grid;place-items:center}
+.prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+.prog i{display:block;height:100%;width:0;background:var(--accent);animation:run 90s linear forwards;animation-play-state:paused}
+.playing .prog i{animation-play-state:running}
+@keyframes run{to{width:100%}}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week button{display:grid;gap:2px;justify-items:center;padding:9px 0;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.week button small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.week button b{font-family:var(--display);font-size:16px}
+.week button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.week button[aria-pressed="true"] small{color:inherit;opacity:.8}
+.week button i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.week button:not(.has) i{visibility:hidden}
+.time{flex:none;width:62px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.3}
+.tabs{display:grid;gap:2px;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px 10px}
+.tabs button{display:grid;gap:3px;justify-items:center;padding:7px 0;border-radius:12px;font-size:11px;font-weight:500;color:var(--muted)}
+.tabs button[aria-current="page"]{color:var(--primary)}
+.tabs button[aria-current="page"] svg{stroke-width:2.4}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--accent);background:var(--accent-soft)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;font-family:var(--mono);font-size:12px}
+.eqn{font-family:var(--mono);background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:13px}
+label.f{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+textarea{min-height:84px;resize:vertical}
+.drop{display:grid;place-items:center;gap:4px;text-align:center;padding:20px;border:1.5px dashed var(--line);border-radius:16px;color:var(--muted);cursor:pointer;background:var(--surface)}
+.drop input{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-family:var(--display);font-size:22px;letter-spacing:-.02em}
+.stat span{font-size:11px;color:var(--muted)}
+.bars{display:grid;gap:8px}
+.bars div{display:grid;grid-template-columns:70px 1fr 38px;gap:10px;align-items:center;font-size:12px}
+.bars i{height:8px;border-radius:99px;background:var(--surface2);position:relative;overflow:hidden}
+.bars i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--primary);border-radius:99px}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:14px;font-weight:500;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:5}
+.toast.on{opacity:1;transform:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:20px;justify-items:center}
+  .side{padding-top:4px;width:100%;max-width:410px}
+  .side h1{font-size:28px}.feat,.fine{display:none}.side p{margin-bottom:14px}
+}
+@media (max-width:460px){
+  body{padding-block:12px 16px}
+  .phone{width:100%;height:calc(100dvh - 230px);min-height:620px;border-width:0;border-radius:24px}
+}
+@media (prefers-reduced-motion:reduce){.pill.live::before,.video .wm{animation:none}.toast{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="side">
+    <span class="tag">Concept prototype</span>
+    <h1>Your classes, lectures and notes in one app</h1>
+    <p>Tap through it like a real app. Switch to the teacher panel to see how new videos and Zoom classes get published.</p>
+    <div class="roles" role="group" aria-label="View as">
+      <button id="r-student" data-a="role" data-v="student" aria-pressed="true">Student app</button>
+      <button id="r-teacher" data-a="role" data-v="teacher" aria-pressed="false">Teacher panel</button>
+    </div>
+    <ul class="feat">
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>New videos unlock automatically for enrolled students</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Timetable with a one-tap Zoom join button and reminders</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Notes and past papers, saved for offline use</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Practice quizzes, doubt submission and parent view</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Protected video with a student watermark</li>
+    </ul>
+    <p class="fine">Design concept with sample names and data. Final branding, content and features to be agreed.</p>
+  </div>
+
+  <div class="phone" id="phone">
+    <div class="screen" id="screen"></div>
+    <nav class="tabs" id="tabs" aria-label="App sections"></nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+const P={
+home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+tri:'<path d="M8 5l11 7-11 7z"/>',
+pause:'<path d="M8 5v14M16 5v14"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+book:'<path d="M4 5h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v14h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4z"/><path d="M12 6v14"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+check:'<path d="M5 12l5 5 9-10"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',
+down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+upload:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+chev:'<path d="M9 5l7 7-7 7"/>',
+quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5"/>',
+file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+share:'<path d="M12 3v12M8 7l4-4 4 4M5 13v7h14v-7"/>'
+};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const UNITS=[
+ {u:'Unit 1 · Motion',l:[
+  {id:'L1',t:'Speed, velocity and acceleration',m:'48 min',st:'done'},
+  {id:'L2',t:'Distance–time and speed–time graphs',m:'55 min',st:'done'},
+  {id:'L3',t:'Equations of motion: v = u + at',m:'62 min',st:'part',p:62}]},
+ {u:'Unit 2 · Forces',l:[
+  {id:'L12',t:'Moments and equilibrium',m:'58 min',st:'new'},
+  {id:'L13',t:'Centre of mass and stability',m:'44 min',st:'locked',when:'Unlocks Mon 30 Nov'}]}
+];
+const DAYS=[
+ {d:'Sat',n:28,c:[{t:'8:00 PM',n:'O Level Physics',s:'Section B',z:1}]},
+ {d:'Sun',n:29,c:[{t:'7:00 PM',n:'AS Level Physics',s:'Section A',z:1}]},
+ {d:'Mon',n:30,c:[{t:'9:00 PM',n:'O Level Physics',s:'Section A',z:1}]},
+ {d:'Tue',n:1,c:[]},
+ {d:'Wed',n:2,c:[{t:'5:00 PM',n:'O Level Physics',s:'Section A · Gulshan',z:0}]},
+ {d:'Thu',n:3,c:[{t:'6:00 PM',n:'Revision session',s:'All sections',z:1}]},
+ {d:'Fri',n:4,c:[{t:'4:30 PM',n:'A2 Level Physics',s:'Section B',z:1}]}
+];
+const LIB={
+ notes:[
+  {t:'Kinematics topic notes',m:'PDF · 2.1 MB',l:'O Level'},
+  {t:'Forces and moments formula sheet',m:'PDF · 0.8 MB',l:'IGCSE'},
+  {t:'Circular motion worked examples',m:'PDF · 1.6 MB',l:'AS'},
+  {t:'Capacitor discharge summary',m:'PDF · 1.2 MB',l:'A2'}],
+ papers:[
+  {t:'5054/22 · May/June 2024',m:'Paper + marking scheme',l:'O Level'},
+  {t:'0625/42 · Oct/Nov 2023',m:'Paper + marking scheme',l:'IGCSE'},
+  {t:'9702/22 · Feb/Mar 2024',m:'Paper + marking scheme',l:'AS'},
+  {t:'9702/42 · May/June 2024',m:'Paper + marking scheme',l:'A2'}]
+};
+const QS=[
+ {q:'A car starts from rest and accelerates uniformly at 2 m/s² for 5 s. How far does it travel?',eq:'s = ½at²',o:['10 m','25 m','50 m','12.5 m'],a:1,x:'s = ½ × 2 × 5² = 25 m.'},
+ {q:'Which quantity is measured in watts?',eq:'P = W / t',o:['Energy','Force','Power','Pressure'],a:2,x:'Power is work done per second, and 1 W = 1 J/s.'},
+ {q:'A 20 N force acts at a perpendicular distance of 0.3 m from a pivot. What is the moment?',eq:'moment = F × d',o:['6 N m','60 N m','0.015 N m','20.3 N m'],a:0,x:'20 × 0.3 = 6 N m.'}
+];
+
+const S={role:'student',tab:'home',sub:null,arg:null,cat:'O Level',speed:'1x',playing:false,lib:'notes',lvl:'All',saved:{},day:0,rem:{},
+ q:{i:0,pick:null,score:0,done:false},doubts:[{t:'Why does the object in Q4 not accelerate?',s:'Answered'}],
+ pending:[{n:'Hamza Ali',c:'O Level Physics'},{n:'Sana Qureshi',c:'AS Level Physics'},{n:'Rayyan Siddiqui',c:'O Level Physics'}],
+ enrolled:512,pub:[{t:'Equations of motion, part 2',w:'Published · 142 students notified'}],
+ cls:[{n:'AS Level Physics · Section A',w:'Sun 29 Nov · 7:00 PM',z:'https://zoom.us/j/84710293365'}],rel:'now',notify:true,fname:''};
+
+const TS={student:[['home','Home','home'],['learn','Learn','play'],['schedule','Schedule','cal'],['library','Library','book'],['more','More','grid']],
+ teacher:[['tdash','Overview','grid'],['tcontent','Videos','upload'],['tclasses','Classes','cal']]};
+
+const $=id=>document.getElementById(id);
+let tt;
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+const bar=(title,back,right='')=>`<div class="bar">${back?`<button class="iconbtn" data-a="back" aria-label="Back">${ic('back',20)}</button>`:''}<h2>${title}</h2>${right}</div>`;
+const fmtT=v=>{const [h,m]=v.split(':').map(Number);return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const fmtD=v=>new Date(v+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+
+function home(){
+ return `<div class="bar"><div class="hello grow"><small>Assalam o Alaikum</small><b>Ayesha</b></div>
+  <button class="iconbtn" data-a="open" data-v="notif" aria-label="Notifications">${ic('bell',20)}<span class="dot"></span></button></div>
+ <div class="hero"><span class="lbl">Next class</span><h3>O Level Physics · Section B</h3>
+  <div class="meta">Tonight, 8:00 PM on Zoom</div><span class="pill live" style="background:rgba(255,255,255,.18);color:#fff">Starts in 42 min</span>
+  <button class="btn" data-a="toast" data-m="Opens the Zoom link your teacher added">${ic('video',18)} Join class</button></div>
+ <button class="item" data-a="player" data-v="L12"><span class="thumb" style="width:56px;height:56px">${ic('tri',22)}<span class="pill new" style="position:absolute;top:-8px;left:-6px;background:var(--accent);color:#fff;font-size:10px">NEW</span></span>
+  <span class="grow"><span class="t" style="display:block">Moments and equilibrium</span><span class="s">Lecture 12 · released today · 58 min</span></span>${ic('chev',18)}</button>
+ <div class="card row"><div class="ring"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--surface2)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--primary)" stroke-width="7" stroke-linecap="round" stroke-dasharray="101.3 163.4" transform="rotate(-90 32 32)"/></svg><b>62%</b></div>
+  <div class="grow"><div class="t">O Level Physics</div><div class="s">12 of 19 lectures watched</div><div class="s">Next up: Moments and equilibrium</div></div></div>
+ <div class="quick">
+  <button data-a="tab" data-v="library">${ic('file',22)}Notes</button>
+  <button data-a="paper">${ic('book',22)}Papers</button>
+  <button data-a="open" data-v="quiz">${ic('quiz',22)}Quiz</button>
+  <button data-a="open" data-v="doubt">${ic('cam',22)}Doubt</button></div>
+ <div class="card row"><span class="item" style="border:0;padding:0;width:auto"><span class="ic">${ic('bell',20)}</span></span><div class="grow"><div class="t">Revision week starts 7 Dec</div><div class="s">Mock Paper 2 and marking scheme are in your library.</div></div></div>`;
+}
+function learn(){
+ const chips=['O Level','AS Level','A2 Level'].map(c=>`<button data-a="cat" data-v="${c}" aria-pressed="${S.cat===c}">${c}</button>`).join('');
+ const body=UNITS.map(u=>`<div class="unit">${u.u}</div><div class="list">${u.l.map(l=>{
+  const lock=l.st==='locked';
+  const right=l.st==='done'?`<span class="pill ok">${ic('check',12)} Done</span>`:l.st==='new'?`<span class="pill live">New</span>`:lock?`<span class="pill mute">${ic('lock',12)}</span>`:`<span class="pill mute">${l.p}%</span>`;
+  return `<button class="item ${lock?'locked':''}" data-a="player" data-v="${l.id}"><span class="ic">${ic(lock?'lock':'play',20)}</span><span class="grow"><span class="t" style="display:block">${l.t}</span><span class="s">${lock?l.when:l.m}</span></span>${right}</button>`}).join('')}</div>`).join('');
+ return bar('Learn')+`<div class="chips">${chips}</div>`+body;
+}
+function player(){
+ let L;UNITS.forEach(u=>u.l.forEach(l=>{if(l.id===S.arg)L=l}));
+ if(!L)L=UNITS[1].l[0];
+ if(L.st==='locked')return bar('Lecture',true)+`<div class="card" style="text-align:center;padding:28px 18px;display:grid;gap:10px;justify-items:center"><span class="thumb" style="background:var(--surface2);color:var(--muted)">${ic('lock',28)}</span><div class="t">${L.t}</div><div class="s">${L.when}. You will get a notification when it opens.</div><button class="btn ghost sm" data-a="toast" data-m="Reminder set">Remind me</button></div>`;
+ const sp=['1x','1.25x','1.5x'].map(x=>`<button data-a="speed" data-v="${x}" aria-pressed="${S.speed===x}">${x}</button>`).join('');
+ return bar('Lecture',true)+`<div class="video ${S.playing?'playing':''}"><span class="eq">v = u + at</span><span class="wm">Ayesha K · ID 24-0371</span>
+  <button class="playbtn" data-a="play" aria-label="${S.playing?'Pause':'Play'}">${ic(S.playing?'pause':'tri',24)}</button><span class="prog"><i></i></span></div>
+ <div><h3 style="font-size:19px">${L.t}</h3><div class="s">${L.m} · Playback speed</div></div>
+ <div class="chips">${sp}</div>
+ <div class="list"><button class="item" data-a="toast" data-m="Lecture notes saved for offline use"><span class="ic">${ic('file',20)}</span><span class="grow t">Lecture notes (PDF)</span>${ic('down',18)}</button>
+ <button class="item" data-a="open" data-v="quiz"><span class="ic">${ic('quiz',20)}</span><span class="grow t">Practice quiz on this topic</span>${ic('chev',18)}</button></div>
+ <div class="card row"><span style="color:var(--good)">${ic('shield',22)}</span><div class="s">Protected video. Your name and ID show on screen, screenshots are blocked on Android and each account works on two devices.</div></div>`;
+}
+function schedule(){
+ const w=DAYS.map((d,i)=>`<button class="${d.c.length?'has':''}" data-a="day" data-v="${i}" aria-pressed="${S.day===i}"><small>${d.d}</small><b>${d.n}</b><i></i></button>`).join('');
+ const D=DAYS[S.day];
+ const list=D.c.length?D.c.map((c,i)=>{const k=S.day+'-'+i;return `<div class="card row"><div class="time">${c.t}</div><div class="grow"><div class="t">${c.n}</div><div class="s">${c.s} · ${c.z?'Online (Zoom)':'Onsite'}</div></div>
+  <div style="display:grid;gap:6px;justify-items:end">${c.z?`<button class="btn sm" data-a="toast" data-m="Opens the Zoom link your teacher added">Join</button>`:''}<button class="s" data-a="rem" data-v="${k}" style="color:${S.rem[k]?'var(--good)':'var(--primary)'};font-weight:600">${S.rem[k]?'Reminder on':'Remind me'}</button></div></div>`}).join('')
+  :`<div class="card" style="text-align:center;color:var(--muted)">No class today. The revision pack is in your library.</div>`;
+ return bar('Schedule')+`<div class="s">November – December 2026</div><div class="week">${w}</div><div class="list">${list}</div>
+ <div class="card row"><span style="color:var(--primary)">${ic('bell',22)}</span><div class="s">If a class time changes, you get a notification straight away.</div></div>`;
+}
+function library(){
+ const lv=['All','O Level','IGCSE','AS','A2'].map(c=>`<button data-a="lvl" data-v="${c}" aria-pressed="${S.lvl===c}">${c}</button>`).join('');
+ const seg=[['notes','Notes'],['papers','Past papers']].map(([k,n])=>`<button data-a="lib" data-v="${k}" aria-pressed="${S.lib===k}">${n}</button>`).join('');
+ const items=LIB[S.lib].filter(x=>S.lvl==='All'||x.l===S.lvl).map((x,i)=>{const k=S.lib+i+x.l;const on=S.saved[k];return `<div class="item"><span class="ic">${ic('file',20)}</span><span class="grow"><span class="t" style="display:block">${x.t}</span><span class="s">${x.l} · ${x.m}</span></span>
+  <button class="iconbtn" data-a="save" data-v="${k}" aria-label="Save offline" style="${on?'background:var(--good-soft);color:var(--good);border-color:transparent':''}">${ic(on?'check':'down',18)}</button></div>`}).join('');
+ return bar('Library')+`<div class="chips" role="group" aria-label="Type">${seg}</div><div class="chips" role="group" aria-label="Level">${lv}</div><div class="list">${items||'<div class="card s">Nothing here yet.</div>'}</div><div class="s">Tap the arrow to keep a file on your phone for offline use.</div>`;
+}
+function more(){
+ const r=(i,t,s,v)=>`<button class="item" data-a="open" data-v="${v}"><span class="ic">${ic(i,20)}</span><span class="grow"><span class="t" style="display:block">${t}</span><span class="s">${s}</span></span>${ic('chev',18)}</button>`;
+ return bar('More')+`<div class="card row"><span class="thumb" style="width:48px;height:48px;border-radius:50%;font-family:var(--display);font-weight:700">AK</span><div class="grow"><div class="t">Ayesha Khan</div><div class="s">Student ID 24-0371</div></div><span class="pill ok">${ic('check',12)} Enrolled</span></div>
+ <div class="card"><div class="s">Enrollment valid till</div><div class="t">June 2027 session</div><div class="s" style="margin-top:4px">Fees are paid on the website. Your access unlocks once the payment is verified.</div></div>
+ <div class="list">${r('quiz','Practice quizzes','Topic-wise MCQs with your score','quiz')}${r('cam','Ask a doubt','Send a photo of a question','doubt')}${r('users','Parent view','Attendance and quiz progress','parent')}${r('bell','Notifications','Class and lecture alerts','notif')}${r('chat','Contact us','WhatsApp, call, email','contact')}</div>`;
+}
+function quiz(){
+ const q=S.q;
+ if(q.done)return bar('Quiz',true)+`<div class="card" style="text-align:center;display:grid;gap:10px;padding:26px 18px;justify-items:center"><div class="ring" style="width:90px;height:90px"><svg width="90" height="90" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--surface2)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--good)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(q.score/QS.length*163.4).toFixed(1)} 163.4" transform="rotate(-90 32 32)"/></svg><b style="font-size:18px">${q.score}/${QS.length}</b></div>
+  <h3>${q.score===QS.length?'Full marks':'Good effort'}</h3><div class="s">Weak topic spotted: ${q.score<QS.length?'check the explanations below each question next time.':'nothing to revise here.'}</div><button class="btn" data-a="qreset">Try again</button></div>`;
+ const Q=QS[q.i];
+ const opts=Q.o.map((o,i)=>{let c='';if(q.pick!==null){if(i===Q.a)c='right';else if(i===q.pick)c='wrong'}return `<button class="opt ${c}" data-a="qpick" data-v="${i}" ${q.pick!==null?'disabled':''}><span class="k">${'ABCD'[i]}</span><span>${o}</span></button>`}).join('');
+ return bar('Quiz',true,`<span class="pill mute">${q.i+1} of ${QS.length}</span>`)+`<div class="unit">Forces and motion</div><h3 style="font-size:18px;line-height:1.3">${Q.q}</h3><div class="eqn">${Q.eq}</div><div class="list">${opts}</div>
+ ${q.pick!==null?`<div class="card s" style="color:var(--ink)"><b>${q.pick===Q.a?'Correct.':'Not quite.'}</b> ${Q.x}</div><button class="btn full" data-a="qnext">${q.i===QS.length-1?'See result':'Next question'}</button>`:''}`;
+}
+function doubt(){
+ const l=S.doubts.map(d=>`<div class="item"><span class="ic">${ic('chat',20)}</span><span class="grow t">${esc(d.t)}</span><span class="pill ${d.s==='Answered'?'ok':'mute'}">${d.s}</span></div>`).join('');
+ return bar('Ask a doubt',true)+`<label class="drop" for="d-file">${ic('cam',26)}<b style="color:var(--ink)">Add a photo of the question</b><span class="s" id="fname">${S.fname||'Tap to choose from your gallery'}</span><input id="d-file" type="file" accept="image/*"></label>
+ <label class="f" for="dq">Your question<textarea id="dq" placeholder="Which step did you get stuck on?"></textarea></label>
+ <button class="btn full" data-a="doubt">Send to teacher</button><div class="unit">Your doubts</div><div class="list">${l}</div>`;
+}
+function parent(){
+ return bar('Parent view',true)+`<div class="card row"><span class="thumb" style="width:48px;height:48px;border-radius:50%;font-family:var(--display);font-weight:700">AK</span><div class="grow"><div class="t">Ayesha Khan</div><div class="s">O Level Physics · Section B</div></div></div>
+ <div class="stats"><div class="stat"><b>92%</b><span>Attendance</span></div><div class="stat"><b>78%</b><span>Quiz average</span></div><div class="stat"><b>12/19</b><span>Lectures</span></div></div>
+ <div class="card bars"><div class="t" style="grid-column:1/-1">Topic strength</div>
+  <div><span>Motion</span><i style="--w:88%"></i><b class="s">88%</b></div><div><span>Forces</span><i style="--w:64%"></i><b class="s">64%</b></div><div><span>Energy</span><i style="--w:72%"></i><b class="s">72%</b></div><div><span>Electricity</span><i style="--w:81%"></i><b class="s">81%</b></div></div>`;
+}
+function notif(){
+ const n=[['video','New lecture: Moments and equilibrium','Today, 3:10 PM',1],['cal','Class tonight at 8:00 PM on Zoom','Today, 7:00 PM',1],['file','Mock Paper 2 uploaded to your library','Yesterday',0],['cal','Wednesday class moved to 6:00 PM','Mon 23 Nov',0]];
+ return bar('Notifications',true)+`<div class="list">${n.map(x=>`<div class="item"><span class="ic">${ic(x[0],20)}</span><span class="grow"><span class="t" style="display:block">${x[1]}</span><span class="s">${x[2]}</span></span>${x[3]?'<span class="pill live" style="padding:4px 6px"></span>':''}</div>`).join('')}</div>`;
+}
+function contact(){
+ const r=(i,t,s,m)=>`<button class="item" data-a="toast" data-m="${m}"><span class="ic">${ic(i,20)}</span><span class="grow"><span class="t" style="display:block">${t}</span><span class="s">${s}</span></span>${ic('chev',18)}</button>`;
+ return bar('Contact us',true)+`<div class="list">${r('chat','WhatsApp','+92 300 0000000','Opens WhatsApp')}${r('phone','Call','+92 300 0000000','Opens the dialer')}${r('mail','Email','support@example.com','Opens your email app')}</div>
+ <div class="unit">Follow</div><div class="chips"><button>YouTube</button><button>Instagram</button><button>Facebook</button></div>
+ <div class="card s">Numbers and links shown here are placeholders. The teacher sets the real ones in the admin panel.</div>`;
+}
+/* teacher */
+function tdash(){
+ const p=S.pending.map((x,i)=>`<div class="item"><span class="ic" style="font-family:var(--display);font-weight:700">${x.n[0]}</span><span class="grow"><span class="t" style="display:block">${x.n}</span><span class="s">${x.c} · proof uploaded</span></span><button class="btn sm" data-a="approve" data-v="${i}">Approve</button></div>`).join('')||`<div class="card s">All payments are verified.</div>`;
+ const a=S.pub.map(x=>`<div class="item"><span class="ic">${ic('video',20)}</span><span class="grow"><span class="t" style="display:block">${esc(x.t)}</span><span class="s">${x.w}</span></span></div>`).join('');
+ return bar('Overview',false,`<span class="pill mute">Admin</span>`)+`<div class="stats"><div class="stat"><b>${S.enrolled}</b><span>Enrolled</span></div><div class="stat"><b>${S.pending.length}</b><span>Payments to verify</span></div><div class="stat"><b>3.4k</b><span>Views this week</span></div></div>
+ <div class="sec"><h3>Payments to verify</h3></div><div class="list">${p}</div><div class="sec"><h3>Recent activity</h3></div><div class="list">${a}</div>`;
+}
+function tcontent(){
+ const rel=[['now','Publish now'],['later','Schedule']].map(([k,n])=>`<button data-a="relm" data-v="${k}" aria-pressed="${S.rel===k}">${n}</button>`).join('');
+ return bar('Add a video')+`<label class="drop" for="f-video">${ic('upload',26)}<b style="color:var(--ink)">Choose a lecture video</b><span class="s" id="vname">${S.fname||'MP4 up to 4 GB'}</span><input id="f-video" type="file" accept="video/*"></label>
+ <label class="f" for="f-title">Lecture title<input id="f-title" type="text" placeholder="e.g. Centre of mass and stability"></label>
+ <label class="f" for="f-course">Course<select id="f-course"><option>O Level Physics</option><option>IGCSE Physics</option><option>AS Level Physics</option><option>A2 Level Physics</option></select></label>
+ <div class="chips" role="group" aria-label="Release">${rel}</div>
+ ${S.rel==='later'?`<label class="f" for="f-date">Release date<input id="f-date" type="date" value="2026-11-30"></label>`:''}
+ <div class="chips"><button data-a="notify" aria-pressed="${S.notify}">Notify enrolled students</button></div>
+ <button class="btn full" data-a="publish">${S.rel==='later'?'Schedule release':'Publish lecture'}</button><div class="s">Only students with a verified enrollment can watch it.</div>`;
+}
+function tclasses(){
+ const l=S.cls.map(c=>`<div class="item"><span class="ic">${ic('video',20)}</span><span class="grow"><span class="t" style="display:block">${esc(c.n)}</span><span class="s">${esc(c.w)}</span><span class="s" style="display:block;font-family:var(--mono);overflow-wrap:anywhere">${esc(c.z)}</span></span></div>`).join('');
+ return bar('Schedule a class')+`<label class="f" for="f-sec">Course and section<select id="f-sec"><option>O Level · Section A</option><option>O Level · Section B</option><option>AS Level · Section A</option><option>A2 Level · Section B</option></select></label>
+ <div class="row"><label class="f grow" for="f-cdate">Date<input id="f-cdate" type="date" value="2026-11-30"></label><label class="f grow" for="f-ctime">Time<input id="f-ctime" type="time" value="21:00"></label></div>
+ <label class="f" for="f-zoom">Zoom link<input id="f-zoom" type="text" placeholder="https://zoom.us/j/…"></label>
+ <button class="btn full" data-a="savecls">Save and notify students</button><div class="unit">Scheduled classes</div><div class="list">${l}</div>`;
+}
+
+const V={home,learn,schedule,library,more,tdash,tcontent,tclasses,player,quiz,doubt,parent,notif,contact};
+function render(){
+ const view=S.sub||S.tab;
+ const sc=$('screen');
+ const keep=sc.scrollTop;
+ sc.innerHTML=V[view]();
+ sc.scrollTop=S.keepScroll?keep:0;S.keepScroll=false;
+ $('tabs').innerHTML=TS[S.role].map(([k,n,i])=>`<button data-a="tab" data-v="${k}" ${S.tab===k&&!S.sub?'aria-current="page"':''}>${ic(i,22)}${n}</button>`).join('');
+ $('r-student').setAttribute('aria-pressed',S.role==='student');
+ $('r-teacher').setAttribute('aria-pressed',S.role==='teacher');
+}
+const A={
+ role:d=>{S.role=d.v;S.tab=d.v==='student'?'home':'tdash';S.sub=null},
+ tab:d=>{S.tab=d.v;S.sub=null},
+ open:d=>{S.sub=d.v;if(d.v==='quiz'&&S.q.done)S.q={i:0,pick:null,score:0,done:false}},
+ back:()=>{S.sub=null},
+ player:d=>{S.sub='player';S.arg=d.v;S.playing=false},
+ paper:()=>{S.tab='library';S.lib='papers';S.sub=null},
+ cat:d=>{S.cat=d.v;S.keepScroll=true},
+ play:()=>{S.playing=!S.playing;S.keepScroll=true},
+ speed:d=>{S.speed=d.v;S.keepScroll=true},
+ day:d=>{S.day=+d.v},
+ rem:d=>{S.rem[d.v]=!S.rem[d.v];if(S.rem[d.v])toast('Reminder set for 15 minutes before');S.keepScroll=true},
+ lib:d=>{S.lib=d.v},
+ lvl:d=>{S.lvl=d.v},
+ save:d=>{S.saved[d.v]=!S.saved[d.v];toast(S.saved[d.v]?'Saved for offline use':'Removed from offline');S.keepScroll=true},
+ qpick:d=>{if(S.q.pick===null){S.q.pick=+d.v;if(+d.v===QS[S.q.i].a)S.q.score++}S.keepScroll=true},
+ qnext:()=>{if(S.q.i===QS.length-1)S.q.done=true;else{S.q.i++;S.q.pick=null}},
+ qreset:()=>{S.q={i:0,pick:null,score:0,done:false}},
+ doubt:()=>{const v=$('dq').value.trim();S.doubts.unshift({t:v||'Question with photo attached',s:'Sent'});S.fname='';toast('Sent. Your teacher will reply in the app.')},
+ approve:d=>{const p=S.pending.splice(+d.v,1)[0];S.enrolled++;S.pub.unshift({t:p.n+' enrolled',w:'Access granted · student notified'});toast('Access granted to '+p.n);S.keepScroll=true},
+ relm:d=>{S.rel=d.v},
+ notify:()=>{S.notify=!S.notify;S.keepScroll=true},
+ publish:()=>{const t=$('f-title').value.trim();if(!t){toast('Add a lecture title first');$('f-title').focus();return 1}
+  const when=S.rel==='later'?'Scheduled for '+fmtD($('f-date').value):'Published now';
+  S.pub.unshift({t,w:when+(S.notify?' · students notified':'')});toast(S.rel==='later'?'Lecture scheduled':'Lecture published');S.fname='';S.rel='now';S.tab='tdash'},
+ savecls:()=>{const z=$('f-zoom').value.trim();if(!z){toast('Paste the Zoom link first');$('f-zoom').focus();return 1}
+  S.cls.unshift({n:$('f-sec').value.replace(' · ',' Physics · '),w:fmtD($('f-cdate').value)+' · '+fmtT($('f-ctime').value),z});toast('Saved. Students are notified with a Join button.')},
+ toast:d=>{toast(d.m);return 1}
+};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
+ const skip=A[t.dataset.a](t.dataset);
+ if(!skip)render();
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='d-file'){S.fname=e.target.files[0]?e.target.files[0].name:'';$('fname').textContent=S.fname||'Tap to choose from your gallery'}
+ if(e.target.id==='f-video'){S.fname=e.target.files[0]?e.target.files[0].name:'';$('vname').textContent=S.fname||'MP4 up to 4 GB'}
+});
+render();
+</script>
+
+</body></html>
